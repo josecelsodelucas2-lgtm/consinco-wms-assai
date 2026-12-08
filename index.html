@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consinco WMS Assaí | Expedição & Coletor Zebra RF (Demo Online)</title>
+  <style>
+    :root {
+      --bg: #080c12;
+      --panel: #101722;
+      --panel-alt: #162030;
+      --border: #253349;
+      --text: #e6edf7;
+      --muted: #8a9bb5;
+      --orange: #ff6b00;
+      --blue: #0057b8;
+      --ok: #00e676;
+      --warn: #ffab00;
+      --err: #ff1744;
+      --cyan: #38bdf8;
+      --mono: 'Consolas', 'JetBrains Mono', monospace;
+      --sans: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      padding: 14px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(90deg, #0c1d3a 0%, var(--panel) 70%);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--orange);
+      padding: 10px 16px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+    }
+    .header h1 { font-size: 14px; font-weight: 700; }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    .header span { font-family: var(--mono); color: var(--cyan); font-size: 12px; }
+
+    .btn-reset {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .btn-reset:hover { border-color: var(--warn); color: var(--warn); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.45fr 400px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1050px) { .workspace { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--orange);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 9px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { background: var(--panel-alt); color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    tr:hover { background: rgba(56, 189, 248, 0.05); }
+    .mono { font-family: var(--mono); }
+
+    .badge {
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+    .b-ok { background: rgba(0, 230, 118, 0.14); color: var(--ok); }
+    .b-warn { background: rgba(255, 171, 0, 0.14); color: var(--warn); }
+    .b-exp { background: rgba(56, 189, 248, 0.14); color: var(--cyan); }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .kpis { display: flex; gap: 18px; font-family: var(--mono); }
+    .kpis div span { color: var(--muted); font-size: 10px; display: block; }
+    .kpis div strong { color: var(--cyan); font-size: 14px; }
+
+    .btn-launch {
+      background: var(--orange);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-launch:hover { filter: brightness(1.08); }
+
+    .log-box {
+      margin-top: 12px;
+      background: #06090f;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--ok);
+      padding: 10px 12px;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ok);
+      white-space: pre-line;
+      line-height: 1.5;
+    }
+
+    /* Coletor Zebra */
+    .zebra {
+      background: #121824;
+      border: 2px solid #2d3b52;
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.65);
+    }
+    .zebra-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .screen {
+      background: #0b1018;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 470px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .rf-bar {
+      background: var(--blue);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .rf-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #121b28;
+      padding: 8px;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
+    .rf-meta span { color: var(--muted); display: block; font-size: 10px; }
+    .rf-meta strong { color: var(--cyan); }
+
+    .addr-card {
+      background: rgba(255, 107, 0, 0.12);
+      border: 1px solid var(--orange);
+      border-radius: 6px;
+      padding: 9px;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .addr-card .addr { font-family: var(--mono); font-size: 20px; font-weight: 800; color: #fff; }
+    .addr-card .dv { font-family: var(--mono); font-size: 11px; color: var(--warn); }
+
+    .prod-card {
+      background: #121b28;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px;
+      margin-bottom: 8px;
+    }
+    .prod-card .desc { font-weight: 700; font-size: 13px; margin: 4px 0; }
+    .qty-line {
+      display: flex;
+      justify-content: space-between;
+      background: #080c12;
+      padding: 6px 8px;
+      border-left: 3px solid var(--ok);
+      font-family: var(--mono);
+    }
+    .qty-line strong { color: var(--ok); font-size: 16px; }
+
+    .scan-input {
+      width: 100%;
+      background: #05080c;
+      border: 2px solid var(--cyan);
+      color: var(--ok);
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 5px;
+      margin-top: 4px;
+      outline: none;
+    }
+    .scan-input:focus { border-color: var(--orange); }
+
+    .fb {
+      margin-top: 8px;
+      padding: 7px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-align: center;
+      font-weight: 700;
+      background: #151f2e;
+    }
+    .fb.ok { color: var(--ok); border: 1px solid var(--ok); }
+    .fb.err { color: var(--err); border: 1px solid var(--err); }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .q-btn {
+      background: #172233;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 7px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .q-btn:hover { border-color: var(--ok); }
+    .q-btn.warn:hover { border-color: var(--err); color: var(--err); }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>TOTVS CONSINCO WMS • EXPEDIÇÃO &amp; COLETOR ZEBRA RF (CD ASSAÍ)</h1>
+    <div class="header-actions">
+      <span>MODO STANDALONE • LOCALSTORAGE</span>
+      <button class="btn-reset" onclick="resetarSimulador()">↺ Resetar Dados</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <!-- PAINEL ESQUERDO: LANÇAMENTO DE LOTES -->
+    <div>
+      <div class="card">
+        <div class="section-title">1. Painel WMS Desktop — Lançamento de Lotes para Separação</div>
+        <div class="filters">
+          <div>
+            <label>Filtrar Setor</label>
+            <select id="filtroSetor" onchange="renderTabela()">
+              <option value="TODOS">Todos os Setores</option>
+              <option value="SECA">Mercearia Seca</option>
+              <option value="FRIOS">Frios e Resfriados</option>
+            </select>
+          </div>
+          <div>
+            <label>Janela de Embarque</label>
+            <select id="filtroJanela" onchange="renderTabela()">
+              <option value="TODAS">Todas as Janelas</option>
+              <option value="06:00">06:00 (1ª Onda)</option>
+              <option value="14:00">14:00 (2ª Onda)</option>
+            </select>
+          </div>
+          <div>
+            <label>Modo de Formação</label>
+            <select id="modoOnda">
+              <option value="CONSOLIDADA">Consolidada (Picking by Line)</option>
+              <option value="POR_LOJA">Individual por Loja/Carga</option>
+            </select>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Sel</th>
+              <th>Carga</th>
+              <th>Loja Assaí</th>
+              <th>Doca</th>
+              <th>Setor</th>
+              <th>Caixas</th>
+              <th>Paletes</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyCargas"></tbody>
+        </table>
+
+        <div class="footer-actions">
+          <div class="kpis">
+            <div><span>CARGAS SEL.</span><strong id="kpiCargas">0</strong></div>
+            <div><span>CAIXAS</span><strong id="kpiCaixas">0</strong></div>
+            <div><span>PALETES PBR</span><strong id="kpiPaletes">0</strong></div>
+          </div>
+          <button class="btn-launch" onclick="lancarLote()">▶ GERAR E ENVIAR LOTE [F4]</button>
+        </div>
+
+        <div class="log-box" id="logWms">Selecione cargas pendentes e pressione [F4] para liberar o lote ao coletor Zebra.</div>
+      </div>
+
+      <!-- HISTÓRICO DE LOTES EXPEDIDOS -->
+      <div class="card">
+        <div class="section-title">2. Histórico de Lotes Processados (Persistido no Navegador)</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Código Lote</th>
+              <th>Docas</th>
+              <th>LPN Palete</th>
+              <th>Volume</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyHistorico"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAINEL DIREITO: COLETOR ZEBRA RF -->
+    <div class="zebra">
+      <div class="zebra-top">
+        <strong style="color:#fff;">ZEBRA TC21 • WMS RF</strong>
+        <span style="color:var(--ok);">● WLAN 5GHz</span>
+      </div>
+
+      <div class="screen">
+        <div>
+          <div class="rf-bar">
+            <span>PICKING LOJA</span>
+            <span id="rfProgresso">0/0</span>
+          </div>
+
+          <div class="rf-meta">
+            <div><span>LOTE ATIVO</span><strong id="rfLote">FILA VAZIA</strong></div>
+            <div><span>DOCA DESTINO</span><strong id="rfDoca">-</strong></div>
+            <div><span>LPN PALETE</span><strong id="rfLpn" style="color:var(--warn);">AGUARDANDO</strong></div>
+            <div><span>ETAPA ATUAL</span><strong id="rfEtapa">-</strong></div>
+          </div>
+
+          <div id="rfConteudo"></div>
+
+          <div style="margin-top:8px;">
+            <label id="rfPrompt" style="font-family:var(--mono);font-size:11px;color:var(--cyan);">
+              AGUARDANDO LANÇAMENTO NO PAINEL WMS...
+            </label>
+            <input type="text" id="rfInput" class="scan-input" placeholder="Bipe ou digite e dê Enter..." />
+          </div>
+
+          <div id="rfFeedback" class="fb">SISTEMA SINCRONIZADO</div>
+        </div>
+
+        <div class="quick-actions" id="quickBtns"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'consinco_wms_assai_v1';
+
+    const DADOS_INICIAIS = {
+      cargas: [
+        {
+          id: 1,
+          codigoCarga: 'CRG-90412',
+          lojaDestino: 'Loja 014 - Arujá',
+          doca: 'DOCA-04',
+          janela: '06:00',
+          setor: 'SECA',
+          caixas: 95,
+          paletes: 2,
+          status: 'PENDENTE',
+          sel: true,
+          itens: [
+            { sku: '104521', dun14: '17891000104528', descricao: 'ÓLEO DE SOJA SOYA PET 900ML (CX C/ 20)', endereco: 'R02-P08-N01-A', dv: '47', qtdSolicitada: 25 },
+            { sku: '208914', dun14: '17891991010824', descricao: 'ARROZ TIPO 1 CAMIL 5KG (FD C/ 6)', endereco: 'R05-P14-N01-B', dv: '82', qtdSolicitada: 40 },
+            { sku: '309412', dun14: '17896005800021', descricao: 'AÇÚCAR REFINADO UNIÃO 1KG (FD C/ 10)', endereco: 'R11-P03-N01-A', dv: '19', qtdSolicitada: 30 }
+          ]
+        },
+        {
+          id: 2,
+          codigoCarga: 'CRG-90415',
+          lojaDestino: 'Loja 089 - Mogi das Cruzes',
+          doca: 'DOCA-07',
+          janela: '06:00',
+          setor: 'SECA',
+          caixas: 60,
+          paletes: 1,
+          status: 'PENDENTE',
+          sel: false,
+          itens: [
+            { sku: '401220', dun14: '17894900011517', descricao: 'REFRIGERANTE COCA-COLA 2L (FD C/ 6)', endereco: 'R08-P02-N01-A', dv: '64', qtdSolicitada: 60 }
+          ]
+        },
+        {
+          id: 3,
+          codigoCarga: 'CRG-90418',
+          lojaDestino: 'Loja 112 - Guarulhos Dutra',
+          doca: 'DOCA-12',
+          janela: '14:00',
+          setor: 'FRIOS',
+          caixas: 45,
+          paletes: 1,
+          status: 'PENDENTE',
+          sel: false,
+          itens: [
+            { sku: '509811', dun14: '17891515432109', descricao: 'MARGARINA QUALY COM SAL 500G (CX C/ 12)', endereco: 'CF01-P04-N01-A', dv: '31', qtdSolicitada: 45 }
+          ]
+        }
+      ],
+      loteAtivo: null,
+      historico: []
+    };
+
+    let state = carregarEstado();
+    let etapa = 'AGUARDANDO_LOTE';
+
+    function carregarEstado() {
+      const salvo = localStorage.getItem(STORAGE_KEY);
+      if (salvo) {
+        try { return JSON.parse(salvo); } catch (e) {}
+      }
+      return JSON.parse(JSON.stringify(DADOS_INICIAIS));
+    }
+
+    function salvarEstado() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function resetarSimulador() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(DADOS_INICIAIS));
+      etapa = 'AGUARDANDO_LOTE';
+      document.getElementById('logWms').textContent = 'Base reiniciada com cargas padrão do CD Assaí.';
+      setFb('BASE REINICIADA COM SUCESSO', true);
+      atualizarTudo();
+    }
+
+    function tocarBeep(ok = true) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.value = ok ? 1050 : 240;
+        gain.gain.value = 0.07;
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, ok ? 100 : 280);
+      } catch (e) {}
+    }
+
+    function toggleSel(id) {
+      const c = state.cargas.find(item => item.id === id);
+      if (c && c.status === 'PENDENTE') {
+        c.sel = !c.sel;
+        salvarEstado();
+        renderTabela();
+      }
+    }
+
+    function renderTabela() {
+      const setor = document.getElementById('filtroSetor').value;
+      const janela = document.getElementById('filtroJanela').value;
+      const tbody = document.getElementById('tbodyCargas');
+
+      const filtradas = state.cargas.filter(c =>
+        (setor === 'TODOS' || c.setor === setor) &&
+        (janela === 'TODAS' || c.janela === janela)
+      );
+
+      tbody.innerHTML = filtradas.map(c => {
+        const isPend = c.status === 'PENDENTE';
+        const badge = isPend ? 'b-ok' : (c.status === 'EM_LOTE' ? 'b-warn' : 'b-exp');
+        return `
+          <tr>
+            <td><input type="checkbox" ${c.sel && isPend ? 'checked' : ''} ${!isPend ? 'disabled' : ''} onchange="toggleSel(${c.id})" /></td>
+            <td class="mono">${c.codigoCarga}</td>
+            <td><strong>${c.lojaDestino}</strong></td>
+            <td class="mono" style="color:var(--cyan);">${c.doca}</td>
+            <td class="mono">${c.setor}</td>
+            <td class="mono">${c.caixas}</td>
+            <td class="mono">${c.paletes} PBR</td>
+            <td><span class="badge ${badge}">${c.status}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      const sel = state.cargas.filter(c => c.sel && c.status === 'PENDENTE');
+      document.getElementById('kpiCargas').textContent = sel.length;
+      document.getElementById('kpiCaixas').textContent = sel.reduce((a, b) => a + b.caixas, 0);
+      document.getElementById('kpiPaletes').textContent = sel.reduce((a, b) => a + b.paletes, 0) + ' PBR';
+    }
+
+    function renderHistorico() {
+      const tbody = document.getElementById('tbodyHistorico');
+      if (!state.historico.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhum lote finalizado ainda.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.historico.map(h => `
+        <tr>
+          <td class="mono">${h.codigoLote}</td>
+          <td class="mono" style="color:var(--cyan);">${h.docas}</td>
+          <td class="mono">${h.lpnAtivo || '-'}</td>
+          <td class="mono">${h.totalCaixas} CX / ${h.totalPaletes} PLT</td>
+          <td><span class="badge b-exp">${h.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function lancarLote() {
+      if (state.loteAtivo) {
+        return alert('Já existe um lote ativo no Coletor Zebra! Conclua-o antes de lançar outro.');
+      }
+
+      const selecionadas = state.cargas.filter(c => c.sel && c.status === 'PENDENTE');
+      if (!selecionadas.length) {
+        return alert('Selecione ao menos uma carga pendente.');
+      }
+
+      const codigoLote = `LOTE-ASSAI-${Math.floor(10000 + Math.random() * 89999)}`;
+      const docas = [...new Set(selecionadas.map(c => c.doca))].join(', ');
+      const totalCaixas = selecionadas.reduce((a, b) => a + b.caixas, 0);
+      const totalPaletes = selecionadas.reduce((a, b) => a + b.paletes, 0);
+
+      const tarefas = [];
+      selecionadas.forEach(carga => {
+        carga.status = 'EM_LOTE';
+        carga.sel = false;
+        carga.itens.forEach((item, idx) => {
+          tarefas.push({
+            id: `${carga.id}-${idx}-${Date.now()}`,
+            ...item,
+            docaDestino: carga.doca,
+            status: 'PENDENTE'
+          });
+        });
+      });
+
+      tarefas.sort((a, b) => a.endereco.localeCompare(b.endereco));
+
+      state.loteAtivo = {
+        codigoLote,
+        docas,
+        totalCaixas,
+        totalPaletes,
+        lpnAtivo: null,
+        cargaIds: selecionadas.map(c => c.id),
+        tarefas
+      };
+
+      etapa = 'LPN';
+      salvarEstado();
+      tocarBeep(true);
+
+      document.getElementById('logWms').textContent =
+        `✔ LOTE ${codigoLote} LANÇADO COM SUCESSO!\n` +
+        `• Docas: ${docas} | Volume: ${totalCaixas} caixas (${totalPaletes} paletes PBR).\n` +
+        `• Roteiro ordenado por rua e liberado no Coletor Zebra RF ao lado.`;
+
+      setFb('NOVO LOTE RECEBIDO! BIPE A ETIQUETA LPN.', true);
+      atualizarTudo();
+    }
+
+    function sincronizarEtapa() {
+      if (!state.loteAtivo) {
+        etapa = 'AGUARDANDO_LOTE';
+        return;
+      }
+      const pendente = state.loteAtivo.tarefas.find(t => t.status === 'PENDENTE');
+      if (!pendente) {
+        etapa = 'AGUARDANDO_LOTE';
+      } else if (!state.loteAtivo.lpnAtivo) {
+        etapa = 'LPN';
+      } else if (etapa === 'AGUARDANDO_LOTE' || etapa === 'LPN') {
+        etapa = 'ENDERECO';
+      }
+    }
+
+    function renderColetor() {
+      sincronizarEtapa();
+      const rfLote = document.getElementById('rfLote');
+      const rfDoca = document.getElementById('rfDoca');
+      const rfLpn = document.getElementById('rfLpn');
+      const rfEtapa = document.getElementById('rfEtapa');
+      const rfProgresso = document.getElementById('rfProgresso');
+      const rfConteudo = document.getElementById('rfConteudo');
+      const rfPrompt = document.getElementById('rfPrompt');
+      const quickBtns = document.getElementById('quickBtns');
+
+      const lote = state.loteAtivo;
+      const tarefa = lote ? lote.tarefas.find(t => t.status === 'PENDENTE') : null;
+
+      if (!lote || !tarefa) {
+        rfLote.textContent = 'FILA VAZIA';
+        rfDoca.textContent = '-';
+        rfLpn.textContent = '-';
+        rfEtapa.textContent = 'LIVRE';
+        rfProgresso.textContent = '0/0';
+        rfConteudo.innerHTML = `<div class="prod-card"><div class="desc" style="color:var(--muted);">Nenhum lote ativo. Lance uma carga no painel WMS à esquerda.</div></div>`;
+        rfPrompt.textContent = 'AGUARDANDO LOTE...';
+        quickBtns.innerHTML = '';
+        return;
+      }
+
+      const total = lote.tarefas.length;
+      const concluidas = lote.tarefas.filter(t => t.status !== 'PENDENTE').length;
+
+      rfLote.textContent = lote.codigoLote;
+      rfDoca.textContent = tarefa.docaDestino;
+      rfLpn.textContent = lote.lpnAtivo || 'PENDENTE';
+      rfLpn.style.color = lote.lpnAtivo ? 'var(--ok)' : 'var(--warn)';
+      rfEtapa.textContent = etapa;
+      rfProgresso.textContent = `${concluidas + 1}/${total}`;
+
+      rfConteudo.innerHTML = `
+        <div class="addr-card">
+          <div class="addr">${tarefa.endereco}</div>
+          <div class="dv">DÍGITO VERIFICADOR (DV): ${tarefa.dv}</div>
+        </div>
+        <div class="prod-card">
+          <div class="mono" style="font-size:11px;color:var(--muted);">SKU ${tarefa.sku} | DUN: ${tarefa.dun14}</div>
+          <div class="desc">${tarefa.descricao}</div>
+          <div class="qty-line">
+            <span style="font-size:11px;color:var(--muted);">SEPARAR:</span>
+            <strong>${tarefa.qtdSolicitada} CX</strong>
+          </div>
+        </div>
+      `;
+
+      const prompts = {
+        LPN: '▶ 1. BIPE ETIQUETA LPN DO PALETE:',
+        ENDERECO: `▶ 2. BIPE ENDEREÇO OU DV (${tarefa.dv}):`,
+        PRODUTO: '▶ 3. BIPE DUN-14 DA CAIXA:',
+        QUANTIDADE: `▶ 4. CONFIRME QTD (${tarefa.qtdSolicitada}):`
+      };
+      rfPrompt.textContent = prompts[etapa];
+
+      quickBtns.innerHTML = `
+        <button class="q-btn" onclick="processarBipe('LPN-00084129')">1. Bipar LPN</button>
+        <button class="q-btn" onclick="processarBipe('${tarefa.dv}')">2. Bipar DV (${tarefa.dv})</button>
+        <button class="q-btn" onclick="processarBipe('${tarefa.dun14}')">3. Bipar DUN-14</button>
+        <button class="q-btn" onclick="processarBipe('${tarefa.qtdSolicitada}')">4. Confirmar (${tarefa.qtdSolicitada})</button>
+        <button class="q-btn warn" style="grid-column: span 2;" onclick="registrarRuptura()">[F3] Reportar Falta / Corte no Picking</button>
+      `;
+    }
+
+    function setFb(msg, ok = true) {
+      const fb = document.getElementById('rfFeedback');
+      fb.textContent = msg;
+      fb.className = 'fb ' + (ok ? 'ok' : 'err');
+    }
+
+    function concluirLoteSeNecessario() {
+      const lote = state.loteAtivo;
+      if (!lote) return false;
+      const pendentes = lote.tarefas.filter(t => t.status === 'PENDENTE').length;
+      if (pendentes === 0) {
+        state.cargas.forEach(c => {
+          if (lote.cargaIds.includes(c.id)) c.status = 'EXPEDIDO';
+        });
+        state.historico.unshift({
+          codigoLote: lote.codigoLote,
+          docas: lote.docas,
+          lpnAtivo: lote.lpnAtivo,
+          totalCaixas: lote.totalCaixas,
+          totalPaletes: lote.totalPaletes,
+          status: 'EXPEDIDO NA DOCA'
+        });
+        state.loteAtivo = null;
+        etapa = 'AGUARDANDO_LOTE';
+        return true;
+      }
+      return false;
+    }
+
+    function processarBipe(val) {
+      const valor = String(val).trim().toUpperCase();
+      const input = document.getElementById('rfInput');
+      input.value = '';
+      if (!valor || !state.loteAtivo) return;
+
+      const tarefa = state.loteAtivo.tarefas.find(t => t.status === 'PENDENTE');
+      if (!tarefa) return;
+
+      if (etapa === 'LPN') {
+        if (!valor.startsWith('LPN-')) {
+          tocarBeep(false);
+          return setFb('ETIQUETA DEVE COMEÇAR COM LPN-', false);
+        }
+        state.loteAtivo.lpnAtivo = valor;
+        etapa = 'ENDERECO';
+        tocarBeep(true);
+        setFb(`LPN ${valor} VINCULADO!`, true);
+      } else if (etapa === 'ENDERECO') {
+        if (valor !== tarefa.endereco && valor !== tarefa.dv) {
+          tocarBeep(false);
+          return setFb(`DV INCORRETO! ESPERADO: ${tarefa.dv}`, false);
+        }
+        etapa = 'PRODUTO';
+        tocarBeep(true);
+        setFb('ENDEREÇO VALIDADO!', true);
+      } else if (etapa === 'PRODUTO') {
+        if (valor !== tarefa.dun14 && valor !== tarefa.sku) {
+          tocarBeep(false);
+          return setFb('DUN-14 DIVERGENTE!', false);
+        }
+        etapa = 'QUANTIDADE';
+        tocarBeep(true);
+        setFb('PRODUTO CONFERIDO!', true);
+      } else if (etapa === 'QUANTIDADE') {
+        const qtd = Number(valor);
+        if (qtd !== tarefa.qtdSolicitada) {
+          tocarBeep(false);
+          return setFb(`QTD DIVERGENTE (ESPERADO ${tarefa.qtdSolicitada})`, false);
+        }
+        tarefa.status = 'CONCLUIDA';
+        etapa = 'ENDERECO';
+        tocarBeep(true);
+        const encerrou = concluirLoteSeNecessario();
+        setFb(encerrou ? '✔ LOTE CONCLUÍDO E EXPEDIDO NA DOCA!' : '✔ ITEM SEPARADO!', true);
+      }
+
+      salvarEstado();
+      atualizarTudo();
+      input.focus();
+    }
+
+    function registrarRuptura() {
+      if (!state.loteAtivo) return;
+      const tarefa = state.loteAtivo.tarefas.find(t => t.status === 'PENDENTE');
+      if (!tarefa) return;
+      tarefa.status = 'CORTE_RUPTURA';
+      etapa = 'ENDERECO';
+      tocarBeep(false);
+      const encerrou = concluirLoteSeNecessario();
+      setFb(encerrou ? 'CORTE REGISTRADO E LOTE ENCERRADO!' : `CORTE REGISTRADO NO SKU ${tarefa.sku}`, false);
+      salvarEstado();
+      atualizarTudo();
+    }
+
+    function atualizarTudo() {
+      renderTabela();
+      renderHistorico();
+      renderColetor();
+    }
+
+    document.getElementById('rfInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        processarBipe(e.target.value);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'F4') { e.preventDefault(); lancarLote(); }
+      if (e.key === 'F3') { e.preventDefault(); registrarRuptura(); }
+    });
+
+    atualizarTudo();
+  </script>
+</body>
+</html>
