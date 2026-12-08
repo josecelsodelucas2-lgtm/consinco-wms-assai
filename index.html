@@ -3,144 +3,298 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Consinco WMS Assaí | Expedição & Coletor Zebra Telnet RF</title>
+  <title>TOTVS Linha Consinco | Lançamento de Lotes de Separação + Coletor Zebra RF</title>
   <style>
     :root {
-      --bg: #080c12;
-      --panel: #101722;
-      --panel-alt: #162030;
-      --border: #253349;
-      --text: #e6edf7;
-      --muted: #8a9bb5;
-      --orange: #ff6b00;
-      --blue: #0057b8;
-      --ok: #00e676;
-      --warn: #ffab00;
-      --err: #ff1744;
-      --cyan: #38bdf8;
+      --win-bg: #d4d0c8;
+      --win-panel: #ece9d8;
+      --win-light: #ffffff;
+      --win-dark: #808080;
+      --win-darker: #404040;
+      --win-blue: #0a246a;
+      --win-blue-grad: #a6caf0;
+      --grid-sel: #316ac5;
+      --neg-red: #d00000;
+      --pos-blue: #000080;
       --telnet-green: #55ff33;
       --telnet-yellow: #e6ff33;
-      --mono: 'Consolas', 'Courier New', monospace;
-      --sans: 'Segoe UI', system-ui, sans-serif;
+      --font-win: 'Tahoma', 'Segoe UI', Arial, sans-serif;
+      --font-mono: 'Consolas', 'Courier New', monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--sans);
-      font-size: 13px;
-      padding: 14px;
-    }
-
-    .header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: linear-gradient(90deg, #0c1d3a 0%, var(--panel) 70%);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--orange);
-      padding: 10px 16px;
-      border-radius: 6px;
-      margin-bottom: 14px;
-    }
-    .header h1 { font-size: 14px; font-weight: 700; }
-    .header-actions { display: flex; align-items: center; gap: 12px; }
-    .header span { font-family: var(--mono); color: var(--cyan); font-size: 12px; }
-
-    .btn-reset {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-family: var(--mono);
+      background: #2b333e;
+      font-family: var(--font-win);
       font-size: 11px;
-      padding: 5px 10px;
-      border-radius: 4px;
-      cursor: pointer;
+      color: #000;
+      padding: 10px;
     }
-    .btn-reset:hover { border-color: var(--warn); color: var(--warn); }
 
-    .workspace {
+    .layout {
       display: grid;
-      grid-template-columns: 1.45fr 390px;
-      gap: 16px;
+      grid-template-columns: 1fr 375px;
+      gap: 12px;
       align-items: start;
     }
-    @media (max-width: 1050px) { .workspace { grid-template-columns: 1fr; } }
+    @media (max-width: 1120px) { .layout { grid-template-columns: 1fr; } }
 
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px;
-      margin-bottom: 14px;
+    /* ============================================================
+       JANELA CLÁSSICA CONSINCO DESKTOP (ESTILO ORACLE FORMS / DELPHI)
+       ============================================================ */
+    .consinco-window {
+      background: var(--win-panel);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-darker);
+      border-bottom: 2px solid var(--win-darker);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
     }
-    .section-title {
+
+    .title-bar {
+      background: linear-gradient(90deg, var(--win-blue) 0%, #3b6ea5 65%, var(--win-blue-grad) 100%);
+      color: #fff;
+      padding: 4px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
       font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--orange);
-      font-weight: 700;
-      margin-bottom: 10px;
+    }
+    .title-bar .exec-info {
+      color: #e6f0ff;
+      font-weight: normal;
+      margin-left: 12px;
+    }
+    .win-controls { display: flex; gap: 2px; }
+    .win-btn {
+      background: var(--win-panel);
+      border-top: 1px solid var(--win-light);
+      border-left: 1px solid var(--win-light);
+      border-right: 1px solid var(--win-darker);
+      border-bottom: 1px solid var(--win-darker);
+      width: 16px;
+      height: 15px;
+      font-size: 10px;
+      line-height: 12px;
+      text-align: center;
+      color: #000;
+      cursor: pointer;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
-    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
-    th { background: var(--panel-alt); color: var(--muted); font-size: 11px; text-transform: uppercase; }
-    tr:hover { background: rgba(56, 189, 248, 0.05); }
-    .mono { font-family: var(--mono); }
-
-    .badge {
-      padding: 2px 7px;
-      border-radius: 4px;
+    /* Barra de Ícones (Toolbar Consinco) */
+    .toolbar {
+      background: var(--win-panel);
+      border-bottom: 1px solid var(--win-dark);
+      padding: 4px 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .tool-group { display: flex; align-items: center; gap: 2px; }
+    .tool-sep {
+      width: 1px;
+      height: 20px;
+      background: var(--win-dark);
+      border-right: 1px solid var(--win-light);
+      margin: 0 3px;
+    }
+    .t-btn {
+      background: var(--win-panel);
+      border: 1px solid transparent;
+      padding: 3px 6px;
+      cursor: pointer;
       font-size: 11px;
-      font-weight: 600;
-      font-family: var(--mono);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: #000;
     }
-    .b-ok { background: rgba(0, 230, 118, 0.14); color: var(--ok); }
-    .b-warn { background: rgba(255, 171, 0, 0.14); color: var(--warn); }
-    .b-exp { background: rgba(56, 189, 248, 0.14); color: var(--cyan); }
+    .t-btn:hover {
+      border-top: 1px solid var(--win-light);
+      border-left: 1px solid var(--win-light);
+      border-right: 1px solid var(--win-dark);
+      border-bottom: 1px solid var(--win-dark);
+    }
+    .t-btn.primary {
+      background: #dce8f8;
+      border: 1px solid #5c85b8;
+      font-weight: bold;
+      color: #002654;
+    }
+    .timer-box {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #333;
+      background: #e2dfd0;
+      border: 1px inset var(--win-dark);
+      padding: 2px 6px;
+      line-height: 1.2;
+    }
 
-    .footer-actions {
+    /* Área Superior: Filtros à Esquerda + Árvore Mix à Direita */
+    .top-filters-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 8px;
+      padding: 8px;
+      border-bottom: 1px solid var(--win-dark);
+    }
+    @media (max-width: 780px) { .top-filters-grid { grid-template-columns: 1fr; } }
+
+    .filter-form {
+      display: grid;
+      grid-template-columns: 95px 1fr;
+      gap: 5px 6px;
+      align-items: center;
+    }
+    .btn-field {
+      background: var(--win-panel);
+      border-top: 1px solid var(--win-light);
+      border-left: 1px solid var(--win-light);
+      border-right: 1px solid var(--win-darker);
+      border-bottom: 1px solid var(--win-darker);
+      padding: 2px 6px;
+      text-align: left;
+      font-size: 11px;
+      cursor: default;
+    }
+    .inp-win, .sel-win {
+      background: #fff;
+      border-top: 1px solid var(--win-darker);
+      border-left: 1px solid var(--win-darker);
+      border-right: 1px solid var(--win-light);
+      border-bottom: 1px solid var(--win-light);
+      padding: 2px 4px;
+      font-family: var(--font-win);
+      font-size: 11px;
+      width: 100%;
+    }
+    .inp-readonly {
+      background: #f4f3ee;
+      color: #111;
+    }
+
+    .fieldset-box {
+      border: 1px solid var(--win-dark);
+      padding: 6px 8px;
+      margin-top: 4px;
+    }
+    .fieldset-box legend {
+      padding: 0 4px;
+      color: #003399;
+      font-weight: bold;
+    }
+
+    /* Árvore Hierárquica (Categorias / Linhas de Separação) */
+    .tree-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .tree-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tree-box {
+      background: #fff;
+      border-top: 1px solid var(--win-darker);
+      border-left: 1px solid var(--win-darker);
+      border-right: 1px solid var(--win-light);
+      border-bottom: 1px solid var(--win-light);
+      height: 122px;
+      overflow-y: auto;
+      padding: 4px 6px;
+      font-size: 11px;
+    }
+    .tree-node {
+      padding: 2px 0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .tree-node.child { padding-left: 18px; }
+    .tree-node:hover { background: #eef4fc; }
+
+    /* Grade Tabular Clássica (DataGrid Consinco) */
+    .grid-wrapper {
+      background: #fff;
+      border-top: 2px solid var(--win-darker);
+      border-left: 2px solid var(--win-darker);
+      border-right: 1px solid var(--win-light);
+      border-bottom: 1px solid var(--win-light);
+      margin: 0 8px;
+      max-height: 290px;
+      overflow: auto;
+    }
+    table.consinco-grid {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    table.consinco-grid th {
+      position: sticky;
+      top: 0;
+      background: var(--win-panel);
+      border-right: 1px solid var(--win-dark);
+      border-bottom: 1px solid var(--win-darker);
+      padding: 4px 6px;
+      text-align: center;
+      font-weight: normal;
+      color: #000;
+      white-space: nowrap;
+    }
+    table.consinco-grid td {
+      border-right: 1px solid #e0e0e0;
+      border-bottom: 1px solid #e0e0e0;
+      padding: 3px 6px;
+      white-space: nowrap;
+    }
+    table.consinco-grid tr:nth-child(even) { background: #f9f9f7; }
+    table.consinco-grid tr:hover { background: #e8f1fb; }
+    table.consinco-grid tr.row-cut { background: #fff0f0; color: #777; }
+    .num { text-align: right; font-family: var(--font-mono); }
+    .center { text-align: center; }
+    .neg { color: var(--neg-red); font-weight: bold; }
+    .pos { color: var(--pos-blue); }
+
+    /* Rodapé Totalizador */
+    .grid-footer {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      padding: 6px 8px;
+      background: var(--win-panel);
+      border-top: 1px solid var(--win-dark);
+      margin-top: 4px;
+      font-weight: bold;
     }
-    .kpis { display: flex; gap: 18px; font-family: var(--mono); }
-    .kpis div span { color: var(--muted); font-size: 10px; display: block; }
-    .kpis div strong { color: var(--cyan); font-size: 14px; }
-
-    .btn-launch {
-      background: var(--orange);
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 5px;
-      font-weight: 700;
-      cursor: pointer;
+    .totals-strip {
+      display: flex;
+      gap: 14px;
+      font-family: var(--font-mono);
+      background: #fff;
+      border: 1px inset var(--win-dark);
+      padding: 2px 8px;
     }
-    .btn-launch:hover { filter: brightness(1.08); }
 
-    .log-box {
-      margin-top: 12px;
-      background: #06090f;
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--ok);
-      padding: 10px 12px;
-      border-radius: 5px;
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--ok);
-      white-space: pre-line;
-      line-height: 1.5;
+    .status-strip {
+      background: var(--win-panel);
+      border-top: 1px solid var(--win-dark);
+      padding: 4px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #003366;
     }
 
     /* ============================================================
-       COLETOR ZEBRA RF - EMULAÇÃO TELNET / VELOCITY (ESTILO REAL)
+       COLETOR ZEBRA RF - EMULAÇÃO TELNET PRETO & VERDE
        ============================================================ */
     .zebra-chassis {
       background: #17191d;
@@ -151,23 +305,19 @@
     }
     .zebra-logo {
       text-align: center;
-      font-family: var(--sans);
       font-weight: 900;
       letter-spacing: 3px;
       font-size: 13px;
       color: #cfd6e0;
       margin-bottom: 8px;
     }
-
     .zebra-lcd {
-      background: #000000;
+      background: #000;
       border: 2px solid #0e1013;
       border-radius: 6px;
       overflow: hidden;
-      font-family: var(--mono);
+      font-family: var(--font-mono);
     }
-
-    /* Barra de status Android Zebra */
     .android-status {
       background: #050505;
       color: #e2e8f0;
@@ -186,230 +336,242 @@
       padding: 1px 4px;
       border-radius: 2px;
     }
-
-    /* Terminal Telnet Preto & Verde */
     .telnet-terminal {
-      background: #000000;
+      background: #000;
       color: var(--telnet-green);
-      padding: 10px 10px 12px 10px;
+      padding: 10px;
       min-height: 255px;
-      font-size: 15px;
+      font-size: 14px;
       line-height: 1.28;
       font-weight: 700;
-      letter-spacing: 0.2px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
-    .t-title {
-      color: var(--telnet-yellow);
-      text-align: center;
-      margin-bottom: 2px;
-    }
-    .t-line {
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .t-warn {
-      color: #ff4444;
-      font-size: 12px;
-      margin-top: 4px;
-    }
-    .t-input-row {
-      display: flex;
-      align-items: center;
-      margin-top: 4px;
-    }
+    .t-title { color: var(--telnet-yellow); text-align: center; margin-bottom: 4px; }
+    .t-line { white-space: pre-wrap; word-break: break-word; }
+    .t-warn { color: #ff4444; font-size: 12px; margin-top: 4px; }
+    .t-input-row { display: flex; align-items: center; margin-top: 4px; }
     .t-input {
       background: transparent;
       border: none;
       color: var(--telnet-green);
-      font-family: var(--mono);
-      font-size: 15px;
+      font-family: var(--font-mono);
+      font-size: 14px;
       font-weight: 700;
       width: 100%;
       outline: none;
-      caret-color: #ffffff;
     }
     .cursor-block {
       display: inline-block;
-      width: 10px;
-      height: 17px;
-      background: #ffffff;
+      width: 9px;
+      height: 16px;
+      background: #fff;
       animation: blink 1s step-end infinite;
-      margin-left: 2px;
     }
     @keyframes blink { 50% { opacity: 0; } }
 
-    /* Teclado Velocity / Android na parte inferior do visor */
     .velocity-kbd {
       background: #2c2f33;
       padding: 6px 4px 4px 4px;
       border-top: 1px solid #444;
     }
-    .kbd-top-bar {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 5px;
-      padding: 0 2px;
-    }
-    .key-esc {
+    .kbd-top-bar { display: flex; justify-content: space-between; margin-bottom: 5px; }
+    .key-esc, .key-arrow {
       background: #1c1e21;
       color: #38bdf8;
       border: 1px solid #45494e;
-      font-family: var(--sans);
       font-size: 11px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 8px;
       border-radius: 3px;
       cursor: pointer;
     }
-    .kbd-arrows {
-      display: flex;
-      gap: 3px;
-    }
-    .key-arrow {
-      background: #1c1e21;
-      color: #38bdf8;
-      border: 1px solid #45494e;
-      font-size: 11px;
-      padding: 4px 9px;
-      border-radius: 3px;
-      cursor: pointer;
-    }
-    .kbd-row {
-      display: flex;
-      justify-content: center;
-      gap: 3px;
-      margin-bottom: 4px;
-    }
+    .kbd-row { display: flex; gap: 3px; margin-bottom: 4px; }
     .k-btn {
       background: #686d73;
       color: #fff;
       border: none;
       border-bottom: 2px solid #222;
       border-radius: 3px;
-      font-family: var(--sans);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      padding: 7px 0;
+      padding: 6px 0;
       flex: 1;
-      text-align: center;
       cursor: pointer;
-      user-select: none;
     }
-    .k-btn:active { background: #8a9097; }
-    .k-btn.dark { background: #3e4247; font-size: 11px; }
+    .k-btn.dark { background: #3e4247; font-size: 10px; }
     .k-btn.enter { background: #0057b8; flex: 1.5; }
     .k-btn.space { flex: 3.5; }
-
     .android-navbar {
       background: #000;
       display: flex;
       justify-content: space-around;
-      padding: 6px 0;
+      padding: 5px 0;
       color: #cbd5e1;
-      font-size: 13px;
+      font-size: 12px;
     }
-
-    /* Botões de simulação rápida abaixo do coletor */
     .sim-helper {
-      margin-top: 10px;
+      margin-top: 8px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
     }
     .sim-btn {
-      background: #162030;
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: var(--mono);
+      background: #1c222b;
+      border: 1px solid #3c4656;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
       font-size: 11px;
       padding: 7px 6px;
       border-radius: 4px;
       cursor: pointer;
     }
     .sim-btn:hover { border-color: var(--telnet-green); color: var(--telnet-green); }
-    .sim-btn.danger:hover { border-color: var(--err); color: var(--err); }
+    .sim-btn.danger:hover { border-color: #ff4444; color: #ff4444; }
   </style>
 </head>
 <body>
 
-  <div class="header">
-    <h1>TOTVS CONSINCO WMS • EXPEDIÇÃO &amp; COLETOR ZEBRA TELNET RF (CD ASSAÍ)</h1>
-    <div class="header-actions">
-      <span>MODO STANDALONE • LOCALSTORAGE</span>
-      <button class="btn-reset" onclick="resetarSimulador()">↺ Resetar Dados</button>
-    </div>
-  </div>
+  <div class="layout">
+    <!-- ============================================================
+         ESQUERDA: TELA CLÁSSICA CONSINCO ERP/WMS (LANÇAMENTO DE LOTES)
+         ============================================================ -->
+    <div class="consinco-window">
+      <div class="title-bar">
+        <div>
+          <span>Lançamento de Lotes para Separação &amp; Posição de Estoque</span>
+          <span class="exec-info" id="execClock">exec: HOJE às 15:07:00</span>
+        </div>
+        <div class="win-controls">
+          <div class="win-btn">_</div>
+          <div class="win-btn">□</div>
+          <div class="win-btn">×</div>
+        </div>
+      </div>
 
-  <div class="workspace">
-    <!-- PAINEL ESQUERDO: LANÇAMENTO DE LOTES -->
-    <div>
-      <div class="card">
-        <div class="section-title">1. Painel WMS Desktop — Lançamento de Lotes para Separação</div>
+      <!-- Barra de Ícones Consinco -->
+      <div class="toolbar">
+        <div class="tool-group">
+          <button class="t-btn" onclick="filtrarGrade()" title="Pesquisar / Atualizar [F8]">🔍 Consultar</button>
+          <button class="t-btn" onclick="marcarTodos()" title="Selecionar Todos">☑ Marcar Todos</button>
+          <div class="tool-sep"></div>
+          <button class="t-btn primary" onclick="lancarLoteConsinco()" title="Gerar Lote de Separação [F4]">▶ Lançar Lote [F4]</button>
+          <button class="t-btn" onclick="exportarCsv()" title="Exportar CSV (Evita erro XLS)">📄 Exportar CSV</button>
+          <button class="t-btn" onclick="resetarTudo()" title="Reiniciar Base de Teste">↺ Resetar Base</button>
+        </div>
+        <div class="timer-box">
+          0m 14s total<br>0m 03s server
+        </div>
+      </div>
 
-        <table>
+      <!-- Filtros Superiores + Árvore de Linhas/Categorias -->
+      <div class="top-filters-grid">
+        <div>
+          <div class="filter-form">
+            <div class="btn-field">Divisões...</div>
+            <input class="inp-win inp-readonly" value="VAREJO / ATACAREJO" readonly />
+
+            <div class="btn-field">Segmentos...</div>
+            <input class="inp-win inp-readonly" value="VAREJO" readonly />
+
+            <div class="btn-field">Empresas...</div>
+            <select id="selEmpresa" class="sel-win" onchange="filtrarGrade()">
+              <option value="ML-21">ML-21 (CD Assaí - Dp:02)</option>
+              <option value="ML-14">ML-14 (CD Cajamar - Dp:01)</option>
+            </select>
+
+            <div class="btn-field">Carga / Box</div>
+            <select id="selCarga" class="sel-win" onchange="filtrarGrade()">
+              <option value="9902684">Cg: 9902684 | LJ: 149 | Box: 59B</option>
+              <option value="9902710">Cg: 9902710 | LJ: 014 | Box: 12A</option>
+            </select>
+          </div>
+
+          <fieldset class="fieldset-box">
+            <legend>Resultados &amp; Regra de Separação</legend>
+            <div class="filter-form">
+              <span>Detalhe 1</span>
+              <input class="inp-win inp-readonly" value="PRODUTO / ENDEREÇO PICKING" readonly />
+              <span>Corte Saldo</span>
+              <input class="inp-win inp-readonly" value="BLOQUEAR SALDO NEGATIVO (<= 0)" readonly />
+            </div>
+          </fieldset>
+        </div>
+
+        <!-- Árvore de Categorias / Linhas de Separação (Igual à imagem) -->
+        <div class="tree-panel">
+          <div class="tree-header">
+            <span>Tipo de Categoria:</span>
+            <select class="sel-win" style="width:130px;">
+              <option>Mix / Linha Sep.</option>
+            </select>
+          </div>
+          <div class="tree-box">
+            <div class="tree-node"><strong>⊟ ☑ Categorias (Mix): VAREJO</strong></div>
+            <div class="tree-node child"><input type="checkbox" class="chk-linha" value="N LIQ. LATAS" checked onchange="filtrarGrade()"> N LIQ. LATAS</div>
+            <div class="tree-node child"><input type="checkbox" class="chk-linha" value="N LIQ. PET" checked onchange="filtrarGrade()"> N LIQ. PET</div>
+            <div class="tree-node child"><input type="checkbox" class="chk-linha" value="N LIMPEZA" checked onchange="filtrarGrade()"> N LIMPEZA</div>
+            <div class="tree-node child"><input type="checkbox" class="chk-linha" value="REVENDA" checked onchange="filtrarGrade()"> Revenda / Mercearia</div>
+            <div class="tree-node child"><input type="checkbox" disabled> <span style="color:#888;">Ativo Imobilizado</span></div>
+            <div class="tree-node child"><input type="checkbox" disabled> <span style="color:#888;">Serviços</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grade de Itens do Pedido/Lote -->
+      <div class="grid-wrapper">
+        <table class="consinco-grid">
           <thead>
             <tr>
               <th>Sel</th>
-              <th>Carga (Cg)</th>
-              <th>Loja (LJ)</th>
-              <th>Box / Doca</th>
-              <th>Linha(s) Separação</th>
-              <th>Linhas / Plt</th>
-              <th>Status</th>
+              <th>Linha Sep.</th>
+              <th>Código Produto</th>
+              <th>Produto</th>
+              <th>Emb.</th>
+              <th>Qtd. Pedida</th>
+              <th>Qtd. em Estoque</th>
+              <th>Qtd. Reservada</th>
+              <th>Qtd. Disponível</th>
+              <th>Endereço Picking</th>
+              <th>DV</th>
             </tr>
           </thead>
-          <tbody id="tbodyCargas"></tbody>
+          <tbody id="tbodyConsinco"></tbody>
         </table>
-
-        <div class="footer-actions">
-          <div class="kpis">
-            <div><span>CARGAS SEL.</span><strong id="kpiCargas">0</strong></div>
-            <div><span>CAIXAS</span><strong id="kpiCaixas">0</strong></div>
-            <div><span>PALETES PBR</span><strong id="kpiPaletes">0</strong></div>
-          </div>
-          <button class="btn-launch" onclick="lancarLote()">▶ GERAR E ENVIAR LOTE [F4]</button>
-        </div>
-
-        <div class="log-box" id="logWms">Selecione uma carga e pressione [F4] para liberar no terminal Zebra ao lado.</div>
       </div>
 
-      <!-- HISTÓRICO -->
-      <div class="card">
-        <div class="section-title">2. Histórico de Lotes Finalizados ([F2] Finaliza Lote)</div>
-        <table>
-          <thead>
-            <tr>
-              <th>Carga / Lote</th>
-              <th>Loja / Box</th>
-              <th>Linha Separação</th>
-              <th>Volume</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyHistorico"></tbody>
-        </table>
+      <!-- Rodapé Totalizador -->
+      <div class="grid-footer">
+        <div id="lblTotalLinhas">TOTAL: 0 linhas</div>
+        <div class="totals-strip">
+          <span>Pedida: <strong id="totPedida">0,000</strong></span>
+          <span>Estoque: <strong id="totEstoque">0,000</strong></span>
+          <span>Disponível: <strong id="totDisp">0,000</strong></span>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <span id="statusMsg">Pronto. Itens com estoque negativo são cortados automaticamente na formação do lote.</span>
+        <span><strong>[F4]</strong> Gerar Lote RF</span>
       </div>
     </div>
 
-    <!-- PAINEL DIREITO: COLETOR ZEBRA TELNET RF -->
+    <!-- ============================================================
+         DIREITA: COLETOR ZEBRA RF (EMULAÇÃO TELNET PRETO & VERDE)
+         ============================================================ -->
     <div>
       <div class="zebra-chassis">
         <div class="zebra-logo">ZEBRA</div>
 
         <div class="zebra-lcd">
-          <!-- Barra de Status Superior -->
           <div class="android-status">
             <span>12:30 AM &nbsp; <span class="ve-badge">VE</span></span>
             <span>📶 🔋</span>
           </div>
 
-          <!-- Terminal Telnet Preto e Verde -->
           <div class="telnet-terminal" onclick="document.getElementById('rfInput').focus()">
             <div id="telnetScreen"></div>
-
             <div>
               <div id="telnetMsg" class="t-warn"></div>
               <div class="t-input-row">
@@ -419,11 +581,10 @@
             </div>
           </div>
 
-          <!-- Teclado Velocity -->
           <div class="velocity-kbd">
             <div class="kbd-top-bar">
               <button class="key-esc" onclick="teclaFuncao('F1')">ESC / F1</button>
-              <div class="kbd-arrows">
+              <div style="display:flex;gap:3px;">
                 <button class="key-arrow" onclick="teclaFuncao('F2')">F2</button>
                 <button class="key-arrow" onclick="teclaFuncao('F3')">F3</button>
                 <button class="key-arrow" onclick="confirmarEnter()">ENT</button>
@@ -464,7 +625,7 @@
               <button class="k-btn dark" onclick="apagarChar()">⌫</button>
             </div>
             <div class="kbd-row">
-              <button class="k-btn dark" onclick="simularAcaoAtual()">SCAN</button>
+              <button class="k-btn dark" onclick="simularBipAtual()">SCAN</button>
               <button class="k-btn space" onclick="digitar(' ')"> </button>
               <button class="k-btn enter" onclick="confirmarEnter()">↵</button>
             </div>
@@ -478,82 +639,32 @@
         </div>
       </div>
 
-      <!-- Botões de Teste Rápido -->
       <div class="sim-helper" id="simHelper"></div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'consinco_wms_telnet_v2';
-
-    const DADOS_INICIAIS = {
-      cargas: [
-        {
-          id: 1,
-          cg: '9902684',
-          dp: '02',
-          lj: '149',
-          lojaNome: 'Loja 149 - Assaí',
-          linhasResumo: 'N LIQ. LATAS/N LIQ. PET/',
-          box: '59B',
-          qtdLinhas: 5,
-          paletes: 5,
-          lsAtual: 'N LIMPEZA',
-          caixas: 95,
-          status: 'PENDENTE',
-          sel: true,
-          itens: [
-            { sku: '104521', dun14: '17891000104528', desc: 'DETERGENTE YPE 500ML CX/24', end: 'R02-P08-N01-A', dv: '47', qtd: 25 },
-            { sku: '208914', dun14: '17891991010824', desc: 'REFRIG COCA COLA 2L FD/6', end: 'R05-P14-N01-B', dv: '82', qtd: 40 },
-            { sku: '309412', dun14: '17896005800021', desc: 'CERVEJA BRAHMA LATA 350ML', end: 'R11-P03-N01-A', dv: '19', qtd: 30 }
-          ]
-        },
-        {
-          id: 2,
-          cg: '9902710',
-          dp: '02',
-          lj: '014',
-          lojaNome: 'Loja 014 - Arujá',
-          linhasResumo: 'N MERCEARIA SECA/N GRAOS/',
-          box: '12A',
-          qtdLinhas: 3,
-          paletes: 2,
-          lsAtual: 'N MERCEARIA',
-          caixas: 60,
-          status: 'PENDENTE',
-          sel: false,
-          itens: [
-            { sku: '401220', dun14: '17894900011517', desc: 'ARROZ CAMIL TIPO 1 5KG FD/6', end: 'R08-P02-N01-A', dv: '64', qtd: 60 }
-          ]
-        }
-      ],
-      loteAtivo: null,
-      historico: []
+    const CARGAS_META = {
+      '9902684': { cg: '9902684', dp: '02', lj: '149', box: '59B', ls: 'N LIMPEZA' },
+      '9902710': { cg: '9902710', dp: '02', lj: '014', box: '12A', ls: 'REVENDA' }
     };
 
-    let state = carregarEstado();
-    // Etapas Telnet: 'CONFIRMA_LOTE' -> 'ENDERECO' -> 'PRODUTO' -> 'QUANTIDADE'
-    let etapa = state.loteAtivo ? 'CONFIRMA_LOTE' : 'LIVRE';
+    const ITENS_INICIAIS = [
+      { id: 1, carga: '9902684', linha: 'N LIQ. LATAS', cod: '45249', dun14: '17891000452491', desc: 'CERVEJA SKOL LATA 350ML CX/12', emb: 'CX 12', pedida: 20, estoque: 145, reservada: 0, end: 'R02-P04-N01-A', dv: '47', sel: true },
+      { id: 2, carga: '9902684', linha: 'N LIQ. PET', cod: '30807', dun14: '17894900011517', desc: 'REFRIG COCA-COLA PET 2L FD/6', emb: 'FD 6', pedida: 35, estoque: 210, reservada: 0, end: 'R04-P11-N01-B', dv: '82', sel: true },
+      { id: 3, carga: '9902684', linha: 'N LIMPEZA', cod: '54734', dun14: '17896005800021', desc: 'DETERGENTE YPE NEUTRO 500ML CX/24', emb: 'CX 24', pedida: 15, estoque: -3, reservada: 0, end: 'R09-P02-N01-A', dv: '19', sel: false },
+      { id: 4, carga: '9902684', linha: 'N LIMPEZA', cod: '54735', dun14: '17891150034218', desc: 'SABAO EM PO OMO LAVAGEM PERF 1.6KG', emb: 'CX 8', pedida: 18, estoque: 64, reservada: 0, end: 'R09-P06-N01-A', dv: '63', sel: true },
+      { id: 5, carga: '9902684', linha: 'REVENDA', cod: '54980', dun14: '17891991010824', desc: 'ARROZ TIPO 1 CAMIL 5KG FD/6', emb: 'FD 6', pedida: 10, estoque: -30, reservada: 0, end: 'R12-P01-N01-A', dv: '25', sel: false },
+      { id: 6, carga: '9902710', linha: 'REVENDA', cod: '54981', dun14: '17891000104528', desc: 'OLEO DE SOJA SOYA PET 900ML CX/20', emb: 'CX 20', pedida: 40, estoque: 320, reservada: 0, end: 'R01-P09-N01-A', dv: '51', sel: true },
+      { id: 7, carga: '9902710', linha: 'N LIMPEZA', cod: '19670', dun14: '17896098900215', desc: 'AGUA SANITARIA QBOA 2L CX/6', emb: 'CX 6', pedida: 25, estoque: 88, reservada: 0, end: 'R08-P05-N01-B', dv: '34', sel: true }
+    ];
 
-    function carregarEstado() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(DADOS_INICIAIS));
-    }
+    let itens = JSON.parse(JSON.stringify(ITENS_INICIAIS));
+    let loteColetor = null;
+    let etapaRf = 'LIVRE'; // LIVRE | CONFIRMA_LOTE | ENDERECO | PRODUTO | QUANTIDADE
 
-    function salvar() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function resetarSimulador() {
-      localStorage.removeItem(STORAGE_KEY);
-      state = JSON.parse(JSON.stringify(DADOS_INICIAIS));
-      etapa = 'LIVRE';
-      setMsg('');
-      document.getElementById('logWms').textContent = 'Base reiniciada com a carga Cg:9902684-Dp:02 (LJ:149 | Box:59B).';
-      renderTudo();
+    function fmtNum(n) {
+      return n.toLocaleString('pt-BR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
     }
 
     function beep(ok = true) {
@@ -570,120 +681,143 @@
       } catch (e) {}
     }
 
-    function setMsg(txt) {
-      document.getElementById('telnetMsg').textContent = txt;
+    function getLinhasAtivas() {
+      return [...document.querySelectorAll('.chk-linha:checked')].map(el => el.value);
     }
 
-    function toggleSel(id) {
-      const c = state.cargas.find(x => x.id === id);
-      if (c && c.status === 'PENDENTE') {
-        c.sel = !c.sel;
-        salvar();
-        renderTabela();
-      }
-    }
+    function filtrarGrade() {
+      const cargaSel = document.getElementById('selCarga').value;
+      const linhasAtivas = getLinhasAtivas();
+      const tbody = document.getElementById('tbodyConsinco');
 
-    function renderTabela() {
-      const tbody = document.getElementById('tbodyCargas');
-      tbody.innerHTML = state.cargas.map(c => {
-        const isPend = c.status === 'PENDENTE';
-        const bClass = isPend ? 'b-ok' : (c.status === 'EM_LOTE' ? 'b-warn' : 'b-exp');
+      const visiveis = itens.filter(it => it.carga === cargaSel && linhasAtivas.includes(it.linha));
+
+      let sumPed = 0, sumEst = 0, sumDisp = 0;
+
+      tbody.innerHTML = visiveis.map(it => {
+        const disp = it.estoque - it.reservada;
+        const semSaldo = disp <= 0;
+        sumPed += it.pedida;
+        sumEst += it.estoque;
+        sumDisp += disp;
+
         return `
-          <tr>
-            <td><input type="checkbox" ${c.sel && isPend ? 'checked' : ''} ${!isPend ? 'disabled' : ''} onchange="toggleSel(${c.id})"></td>
-            <td class="mono">Cg:${c.cg}-Dp:${c.dp}</td>
-            <td class="mono">LJ:${c.lj} (${c.lojaNome})</td>
-            <td class="mono" style="color:var(--cyan);">Box:${c.box}</td>
-            <td class="mono">${c.linhasResumo}</td>
-            <td class="mono">L:${c.qtdLinhas}-P:${c.paletes}</td>
-            <td><span class="badge ${bClass}">${c.status}</span></td>
+          <tr class="${semSaldo ? 'row-cut' : ''}">
+            <td class="center">
+              <input type="checkbox" ${it.sel && !semSaldo ? 'checked' : ''} ${semSaldo ? 'disabled' : ''} onchange="toggleItem(${it.id})">
+            </td>
+            <td>${it.linha}</td>
+            <td class="num">${it.cod}</td>
+            <td><strong>${it.desc}</strong></td>
+            <td class="center">${it.emb}</td>
+            <td class="num">${fmtNum(it.pedida)}</td>
+            <td class="num ${it.estoque < 0 ? 'neg' : 'pos'}">${fmtNum(it.estoque)}</td>
+            <td class="num">${fmtNum(it.reservada)}</td>
+            <td class="num ${disp < 0 ? 'neg' : 'pos'}">${fmtNum(disp)}</td>
+            <td style="font-family:var(--font-mono);">${it.end}</td>
+            <td class="center"><strong>${it.dv}</strong></td>
           </tr>
         `;
       }).join('');
 
-      const sel = state.cargas.filter(c => c.sel && c.status === 'PENDENTE');
-      document.getElementById('kpiCargas').textContent = sel.length;
-      document.getElementById('kpiCaixas').textContent = sel.reduce((a, b) => a + b.caixas, 0);
-      document.getElementById('kpiPaletes').textContent = sel.reduce((a, b) => a + b.paletes, 0) + ' PBR';
+      document.getElementById('lblTotalLinhas').textContent = `TOTAL: ${visiveis.length} linhas`;
+      document.getElementById('totPedida').textContent = fmtNum(sumPed);
+      document.getElementById('totEstoque').textContent = fmtNum(sumEst);
+      document.getElementById('totDisp').textContent = fmtNum(sumDisp);
     }
 
-    function renderHistorico() {
-      const tbody = document.getElementById('tbodyHistorico');
-      if (!state.historico.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nenhum lote finalizado ainda.</td></tr>`;
+    function toggleItem(id) {
+      const it = itens.find(x => x.id === id);
+      if (it) it.sel = !it.sel;
+      filtrarGrade();
+    }
+
+    function marcarTodos() {
+      const cargaSel = document.getElementById('selCarga').value;
+      const linhasAtivas = getLinhasAtivas();
+      itens.forEach(it => {
+        if (it.carga === cargaSel && linhasAtivas.includes(it.linha) && (it.estoque - it.reservada) > 0) {
+          it.sel = true;
+        }
+      });
+      filtrarGrade();
+    }
+
+    function lancarLoteConsinco() {
+      if (loteColetor) {
+        alert('Já existe um lote em andamento no Coletor Zebra! Finalize-o [F2] antes de lançar outro.');
         return;
       }
-      tbody.innerHTML = state.historico.map(h => `
-        <tr>
-          <td class="mono">Cg:${h.cg}-Dp:${h.dp}</td>
-          <td class="mono">LJ:${h.lj} | Box:${h.box}</td>
-          <td class="mono">${h.lsAtual}</td>
-          <td class="mono">${h.caixas} CX / ${h.paletes} PLT</td>
-          <td><span class="badge b-exp">${h.status}</span></td>
-        </tr>
-      `).join('');
-    }
 
-    function lancarLote() {
-      if (state.loteAtivo) {
-        return alert('Já existe um lote ativo no coletor Zebra! Finalize-o antes de lançar outro.');
-      }
-      const carga = state.cargas.find(c => c.sel && c.status === 'PENDENTE');
-      if (!carga) {
-        return alert('Marque uma carga pendente para lançar.');
+      const cargaSel = document.getElementById('selCarga').value;
+      const linhasAtivas = getLinhasAtivas();
+      const selecionados = itens.filter(it =>
+        it.carga === cargaSel &&
+        linhasAtivas.includes(it.linha) &&
+        it.sel &&
+        (it.estoque - it.reservada) >= it.pedida
+      );
+
+      if (!selecionados.length) {
+        alert('Selecione ao menos um item com saldo disponível positivo.');
+        return;
       }
 
-      carga.status = 'EM_LOTE';
-      carga.sel = false;
+      // Reserva saldo no Consinco ERP/WMS
+      selecionados.forEach(it => {
+        it.reservada += it.pedida;
+        it.sel = false;
+      });
 
-      state.loteAtivo = {
-        ...JSON.parse(JSON.stringify(carga)),
-        tarefas: carga.itens.map((it, idx) => ({ ...it, idx, concluido: false }))
+      const meta = CARGAS_META[cargaSel];
+      const linhasResumo = [...new Set(selecionados.map(s => s.linha))].join('/') + '/';
+
+      loteColetor = {
+        ...meta,
+        linhasResumo,
+        qtdLinhas: selecionados.length,
+        paletes: Math.max(1, Math.ceil(selecionados.reduce((a, b) => a + b.pedida, 0) / 25)),
+        tarefas: selecionados.map(s => ({ ...s, concluido: false }))
       };
 
-      etapa = 'CONFIRMA_LOTE';
-      setMsg('');
-      salvar();
+      etapaRf = 'CONFIRMA_LOTE';
+      document.getElementById('telnetMsg').textContent = '';
+      document.getElementById('statusMsg').textContent =
+        `✔ Lote gerado p/ Cg:${meta.cg}-Dp:${meta.dp} (${selecionados.length} itens reservados; saldos negativos cortados).`;
+
       beep(true);
-
-      document.getElementById('logWms').textContent =
-        `✔ CARGA Cg:${carga.cg}-Dp:${carga.dp} (LJ:${carga.lj} | Box:${carga.box}) ENVIADA AO COLETOR!\n` +
-        `• Pressione [ENTER] no coletor Zebra para confirmar o início da separação.`;
-
-      renderTudo();
+      filtrarGrade();
+      renderColetor();
       document.getElementById('rfInput').focus();
     }
 
-    function renderTelnet() {
-      const screen = document.getElementById('telnetScreen');
+    function renderColetor() {
+      const scr = document.getElementById('telnetScreen');
       const helper = document.getElementById('simHelper');
-      const lote = state.loteAtivo;
 
-      if (!lote) {
-        etapa = 'LIVRE';
-        screen.innerHTML = `
+      if (!loteColetor) {
+        etapaRf = 'LIVRE';
+        scr.innerHTML = `
           <div>
             <div class="t-title">** Separacao ***</div>
             <div class="t-line">AGUARDANDO LOTE</div>
-            <div class="t-line">DE EXPEDICAO...</div>
-            <div class="t-line" style="margin-top:12px;color:#888;">Lance uma carga no painel WMS ao lado [F4].</div>
+            <div class="t-line">DE SEPARACAO...</div>
+            <div class="t-line" style="margin-top:12px;color:#888;font-size:12px;">Clique em [▶ Lançar Lote F4] no Consinco ao lado.</div>
           </div>
           <div class="t-line">[F1]Ret [ENTER]Atual</div>
         `;
-        helper.innerHTML = `<button class="sim-btn" style="grid-column:span 2;" onclick="lancarLote()">▶ Lançar Carga Selecionada [F4]</button>`;
+        helper.innerHTML = `<button class="sim-btn" style="grid-column:span 2;" onclick="lancarLoteConsinco()">▶ Lançar Lote no Consinco [F4]</button>`;
         return;
       }
 
-      const tarefa = lote.tarefas.find(t => !t.concluido);
-
-      if (etapa === 'CONFIRMA_LOTE') {
-        screen.innerHTML = `
+      if (etapaRf === 'CONFIRMA_LOTE') {
+        scr.innerHTML = `
           <div>
             <div class="t-title">** Separacao ***</div>
-            <div class="t-line">Cg:${lote.cg}-Dp:${lote.dp}</div>
-            <div class="t-line">LJ:${lote.lj} Linha(s):${lote.linhasResumo}</div>
-            <div class="t-line">Box:${lote.box}-L:${lote.qtdLinhas}-P:${lote.paletes}</div>
-            <div class="t-line">LS:${lote.lsAtual}</div>
+            <div class="t-line">Cg:${loteColetor.cg}-Dp:${loteColetor.dp}</div>
+            <div class="t-line">LJ:${loteColetor.lj} Linha(s):${loteColetor.linhasResumo}</div>
+            <div class="t-line">Box:${loteColetor.box}-L:${loteColetor.qtdLinhas}-P:${loteColetor.paletes}</div>
+            <div class="t-line">LS:${loteColetor.ls}</div>
           </div>
           <div>
             <div class="t-line">[F2]Finaliza Lote</div>
@@ -697,36 +831,37 @@
         return;
       }
 
+      const tarefa = loteColetor.tarefas.find(t => !t.concluido);
       if (!tarefa) {
-        finalizarLote(true);
+        encerrarLoteColetor(true);
         return;
       }
 
-      const feitas = lote.tarefas.filter(t => t.concluido).length;
-      const total = lote.tarefas.length;
+      const idx = loteColetor.tarefas.filter(t => t.concluido).length + 1;
+      const total = loteColetor.tarefas.length;
 
-      const promptEtapa = {
+      const labelPrompt = {
         ENDERECO: `End/DV(${tarefa.dv}):`,
-        PRODUTO: `DUN14/SKU:`,
-        QUANTIDADE: `Qtd(${tarefa.qtd} CX):`
-      }[etapa];
+        PRODUTO: `DUN14/Cod(${tarefa.cod}):`,
+        QUANTIDADE: `Qtd(${tarefa.pedida}):`
+      }[etapaRf];
 
-      screen.innerHTML = `
+      scr.innerHTML = `
         <div>
-          <div class="t-title">** Separacao (${feitas + 1}/${total}) **</div>
-          <div class="t-line">Cg:${lote.cg} Box:${lote.box}</div>
+          <div class="t-title">** Separacao (${idx}/${total}) **</div>
+          <div class="t-line">Cg:${loteColetor.cg} Box:${loteColetor.box}</div>
           <div class="t-line" style="color:var(--telnet-yellow);">End:${tarefa.end} DV:${tarefa.dv}</div>
-          <div class="t-line" style="font-size:13px;">${tarefa.desc}</div>
-          <div class="t-line">Sep: ${tarefa.qtd} CX | SKU:${tarefa.sku}</div>
+          <div class="t-line" style="font-size:12px;">${tarefa.desc}</div>
+          <div class="t-line">Sep:${tarefa.pedida} ${tarefa.emb} | Cod:${tarefa.cod}</div>
         </div>
         <div>
-          <div class="t-line" style="color:#fff;">${promptEtapa}</div>
-          <div class="t-line" style="font-size:13px;">[F2]FimLote [F3]Falta</div>
+          <div class="t-line" style="color:#fff;">${labelPrompt}</div>
+          <div class="t-line" style="font-size:12px;">[F2]FimLote [F3]Corte</div>
         </div>
       `;
 
       helper.innerHTML = `
-        <button class="sim-btn" onclick="simularAcaoAtual()">⚡ Bipar Passo Atual</button>
+        <button class="sim-btn" onclick="simularBipAtual()">⚡ Bipar Passo Atual</button>
         <button class="sim-btn danger" onclick="teclaFuncao('F3')">[F3] Corte / Falta</button>
       `;
     }
@@ -735,141 +870,153 @@
       const input = document.getElementById('rfInput');
       const val = input.value.trim().toUpperCase();
       input.value = '';
-      setMsg('');
+      const msg = document.getElementById('telnetMsg');
+      msg.textContent = '';
 
-      if (!state.loteAtivo) {
-        lancarLote();
-        return;
-      }
+      if (!loteColetor) return lancarLoteConsinco();
 
-      if (etapa === 'CONFIRMA_LOTE') {
-        etapa = 'ENDERECO';
+      if (etapaRf === 'CONFIRMA_LOTE') {
+        etapaRf = 'ENDERECO';
         beep(true);
-        renderTelnet();
+        renderColetor();
         return;
       }
 
-      const tarefa = state.loteAtivo.tarefas.find(t => !t.concluido);
+      const tarefa = loteColetor.tarefas.find(t => !t.concluido);
       if (!tarefa || !val) return;
 
-      if (etapa === 'ENDERECO') {
+      if (etapaRf === 'ENDERECO') {
         if (val === tarefa.end || val === tarefa.dv) {
-          etapa = 'PRODUTO';
+          etapaRf = 'PRODUTO';
           beep(true);
         } else {
           beep(false);
-          setMsg(`DV INVALIDO! ESP: ${tarefa.dv}`);
+          msg.textContent = `DV INVALIDO! ESP: ${tarefa.dv}`;
         }
-      } else if (etapa === 'PRODUTO') {
-        if (val === tarefa.dun14 || val === tarefa.sku) {
-          etapa = 'QUANTIDADE';
+      } else if (etapaRf === 'PRODUTO') {
+        if (val === tarefa.dun14 || val === tarefa.cod) {
+          etapaRf = 'QUANTIDADE';
           beep(true);
         } else {
           beep(false);
-          setMsg('DUN-14 DIVERGENTE!');
+          msg.textContent = `COD/DUN INVALIDO!`;
         }
-      } else if (etapa === 'QUANTIDADE') {
-        if (Number(val) === tarefa.qtd) {
+      } else if (etapaRf === 'QUANTIDADE') {
+        if (Number(val) === tarefa.pedida) {
           tarefa.concluido = true;
+          // Baixa definitiva do estoque reservado
+          const orig = itens.find(x => x.id === tarefa.id);
+          if (orig) {
+            orig.estoque -= tarefa.pedida;
+            orig.reservada -= tarefa.pedida;
+          }
           beep(true);
-          const prox = state.loteAtivo.tarefas.find(t => !t.concluido);
+          filtrarGrade();
+          const prox = loteColetor.tarefas.find(t => !t.concluido);
           if (!prox) {
-            finalizarLote(true);
+            encerrarLoteColetor(true);
             return;
           }
-          etapa = 'ENDERECO';
+          etapaRf = 'ENDERECO';
         } else {
           beep(false);
-          setMsg(`QTD ESPERADA: ${tarefa.qtd}`);
+          msg.textContent = `QTD ESPERADA: ${tarefa.pedida}`;
         }
       }
 
-      salvar();
-      renderTudo();
+      renderColetor();
     }
 
-    function simularAcaoAtual() {
-      if (!state.loteAtivo) return lancarLote();
-      if (etapa === 'CONFIRMA_LOTE') return confirmarEnter();
+    function simularBipAtual() {
+      if (!loteColetor) return lancarLoteConsinco();
+      if (etapaRf === 'CONFIRMA_LOTE') return confirmarEnter();
 
-      const tarefa = state.loteAtivo.tarefas.find(t => !t.concluido);
+      const tarefa = loteColetor.tarefas.find(t => !t.concluido);
       if (!tarefa) return;
 
       const input = document.getElementById('rfInput');
-      if (etapa === 'ENDERECO') input.value = tarefa.dv;
-      else if (etapa === 'PRODUTO') input.value = tarefa.dun14;
-      else if (etapa === 'QUANTIDADE') input.value = String(tarefa.qtd);
-
+      if (etapaRf === 'ENDERECO') input.value = tarefa.dv;
+      else if (etapaRf === 'PRODUTO') input.value = tarefa.dun14;
+      else if (etapaRf === 'QUANTIDADE') input.value = String(tarefa.pedida);
       confirmarEnter();
     }
 
-    function finalizarLote(automatico = false) {
-      const lote = state.loteAtivo;
-      if (!lote) return;
-
-      const orig = state.cargas.find(c => c.id === lote.id);
-      if (orig) orig.status = 'EXPEDIDO';
-
-      state.historico.unshift({
-        cg: lote.cg,
-        dp: lote.dp,
-        lj: lote.lj,
-        box: lote.box,
-        lsAtual: lote.lsAtual,
-        caixas: lote.caixas,
-        paletes: lote.paletes,
-        status: automatico ? 'LOTE CONCLUIDO' : 'FINALIZADO [F2]'
-      });
-
-      state.loteAtivo = null;
-      etapa = 'LIVRE';
-      setMsg('LOTE ENCERRADO NA DOCA!');
+    function encerrarLoteColetor(concluido) {
+      if (!loteColetor) return;
+      document.getElementById('statusMsg').textContent =
+        `✔ Lote Cg:${loteColetor.cg} (Box:${loteColetor.box}) finalizado no coletor e baixado no estoque Consinco!`;
+      loteColetor = null;
+      etapaRf = 'LIVRE';
+      document.getElementById('telnetMsg').textContent = concluido ? 'LOTE CONCLUIDO!' : 'LOTE FINALIZADO [F2]';
       beep(true);
-      salvar();
-      renderTudo();
+      filtrarGrade();
+      renderColetor();
     }
 
     function teclaFuncao(tecla) {
-      if (tecla === 'F1') {
-        if (etapa !== 'CONFIRMA_LOTE' && state.loteAtivo) {
-          etapa = 'CONFIRMA_LOTE';
-          setMsg('');
-          renderTelnet();
-        }
+      if (tecla === 'F1' && loteColetor && etapaRf !== 'CONFIRMA_LOTE') {
+        etapaRf = 'CONFIRMA_LOTE';
+        document.getElementById('telnetMsg').textContent = '';
+        renderColetor();
       } else if (tecla === 'F2') {
-        finalizarLote(false);
-      } else if (tecla === 'F3') {
-        if (!state.loteAtivo) return;
-        const tarefa = state.loteAtivo.tarefas.find(t => !t.concluido);
+        encerrarLoteColetor(false);
+      } else if (tecla === 'F3' && loteColetor) {
+        const tarefa = loteColetor.tarefas.find(t => !t.concluido);
         if (tarefa) {
           tarefa.concluido = true;
+          const orig = itens.find(x => x.id === tarefa.id);
+          if (orig) orig.reservada -= tarefa.pedida;
           beep(false);
-          setMsg(`CORTE SKU ${tarefa.sku}`);
-          const prox = state.loteAtivo.tarefas.find(t => !t.concluido);
-          if (!prox) { finalizarLote(true); return; }
-          etapa = 'ENDERECO';
-          salvar();
-          renderTudo();
+          document.getElementById('telnetMsg').textContent = `CORTE COD:${tarefa.cod}`;
+          filtrarGrade();
+          const prox = loteColetor.tarefas.find(t => !t.concluido);
+          if (!prox) { encerrarLoteColetor(true); return; }
+          etapaRf = 'ENDERECO';
+          renderColetor();
         }
       }
     }
 
     function digitar(ch) {
-      const input = document.getElementById('rfInput');
-      input.value += ch;
-      input.focus();
+      const inp = document.getElementById('rfInput');
+      inp.value += ch;
+      inp.focus();
     }
 
     function apagarChar() {
-      const input = document.getElementById('rfInput');
-      input.value = input.value.slice(0, -1);
-      input.focus();
+      const inp = document.getElementById('rfInput');
+      inp.value = inp.value.slice(0, -1);
+      inp.focus();
     }
 
-    function renderTudo() {
-      renderTabela();
-      renderHistorico();
-      renderTelnet();
+    function exportarCsv() {
+      const cargaSel = document.getElementById('selCarga').value;
+      const linhasAtivas = getLinhasAtivas();
+      const visiveis = itens.filter(it => it.carga === cargaSel && linhasAtivas.includes(it.linha));
+
+      let csv = 'Linha;Codigo;Produto;Embalagem;Pedida;Estoque;Reservada;Disponivel;Endereco;DV\n';
+      visiveis.forEach(it => {
+        csv += `${it.linha};${it.cod};"${it.desc}";${it.emb};${it.pedida};${it.estoque};${it.reservada};${it.estoque - it.reservada};${it.end};${it.dv}\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Consinco_Lote_Cg_${cargaSel}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById('statusMsg').textContent = `✔ Arquivo Consinco_Lote_Cg_${cargaSel}.csv exportado com sucesso.`;
+    }
+
+    function resetarTudo() {
+      itens = JSON.parse(JSON.stringify(ITENS_INICIAIS));
+      loteColetor = null;
+      etapaRf = 'LIVRE';
+      document.getElementById('telnetMsg').textContent = '';
+      document.getElementById('statusMsg').textContent = 'Base reiniciada com cargas ML-21 (Cg:9902684 e Cg:9902710).';
+      filtrarGrade();
+      renderColetor();
     }
 
     document.getElementById('rfInput').addEventListener('keydown', (e) => {
@@ -880,10 +1027,11 @@
       if (e.key === 'F1') { e.preventDefault(); teclaFuncao('F1'); }
       if (e.key === 'F2') { e.preventDefault(); teclaFuncao('F2'); }
       if (e.key === 'F3') { e.preventDefault(); teclaFuncao('F3'); }
-      if (e.key === 'F4') { e.preventDefault(); lancarLote(); }
+      if (e.key === 'F4') { e.preventDefault(); lancarLoteConsinco(); }
     });
 
-    renderTudo();
+    filtrarGrade();
+    renderColetor();
   </script>
 </body>
 </html>
